@@ -1,0 +1,192 @@
+[
+  {
+    "id": "CL-01",
+    "pattern": "fan_in",
+    "account_ids": [
+      "AC100001",
+      "AC100002",
+      "AC100003",
+      "AC100004",
+      "AC100005",
+      "AC100006",
+      "AC100007",
+      "AC100008"
+    ],
+    "banks": [
+      "Northstar Bank",
+      "Meridian Financial",
+      "Pioneer Bank",
+      "Crescent National",
+      "Atlas Credit Union"
+    ],
+    "total_amount": 253558,
+    "avg_risk": 76.75,
+    "size": 8
+  },
+  {
+    "id": "CL-02",
+    "pattern": "fan_out",
+    "account_ids": [
+      "AC100009",
+      "AC100010",
+      "AC100011",
+      "AC100012",
+      "AC100013",
+      "AC100014",
+      "AC100015",
+      "AC100016"
+    ],
+    "banks": [
+      "Pioneer Bank",
+      "Northstar Bank",
+      "Meridian Financial",
+      "Crescent National"
+    ],
+    "total_amount": 219418,
+    "avg_risk": 79.75,
+    "size": 8
+  },
+  {
+    "id": "CL-03",
+    "pattern": "layering_chain",
+    "account_ids": [
+      "AC100017",
+      "AC100018",
+      "AC100019",
+      "AC100020",
+      "AC100021",
+      "AC100022",
+      "AC100023",
+      "AC100024"
+    ],
+    "banks": [
+      "Atlas Credit Union",
+      "Meridian Financial",
+      "Crescent National",
+      "Pioneer Bank",
+      "Northstar Bank"
+    ],
+    "total_amount": 145516,
+    "avg_risk": 82,
+    "size": 8
+  },
+  {
+    "id": "CL-04",
+    "pattern": "cycle",
+    "account_ids": [
+      "AC100025",
+      "AC100026",
+      "AC100027",
+      "AC100028",
+      "AC100029",
+      "AC100030",
+      "AC100031",
+      "AC100032"
+    ],
+    "banks": [
+      "Atlas Credit Union",
+      "Pioneer Bank",
+      "Meridian Financial",
+      "Crescent National"
+    ],
+    "total_amount": 235466,
+    "avg_risk": 79.75,
+    "size": 8
+  },
+  {
+    "id": "CL-05",
+    "pattern": "smurfing",
+    "account_ids": [
+      "AC100033",
+      "AC100034",
+      "AC100035",
+      "AC100036",
+      "AC100037",
+      "AC100038",
+      "AC100039",
+      "AC100040"
+    ],
+    "banks": [
+      "Pioneer Bank",
+      "Atlas Credit Union",
+      "Meridian Financial",
+      "Crescent National",
+      "Northstar Bank"
+    ],
+    "total_amount": 138320,
+    "avg_risk": 78,
+    "size": 8
+  },
+  {
+    "id": "CL-06",
+    "pattern": "fan_in",
+    "account_ids": [
+      "AC100041",
+      "AC100042",
+      "AC100043",
+      "AC100044",
+      "AC100045",
+      "AC100046",
+      "AC100047",
+      "AC100048"
+    ],
+    "banks": [
+      "Atlas Credit Union",
+      "Northstar Bank",
+      "Pioneer Bank",
+      "Crescent National",
+      "Meridian Financial"
+    ],
+    "total_amount": 173696,
+    "avg_risk": 77.75,
+    "size": 8
+  },
+  {
+    "id": "CL-07",
+    "pattern": "layering_chain",
+    "account_ids": [
+      "AC100049",
+      "AC100050",
+      "AC100051",
+      "AC100052",
+      "AC100053",
+      "AC100054",
+      "AC100055",
+      "AC100056"
+    ],
+    "banks": [
+      "Pioneer Bank",
+      "Meridian Financial",
+      "Northstar Bank",
+      "Atlas Credit Union",
+      "Crescent National"
+    ],
+    "total_amount": 251572,
+    "avg_risk": 77.375,
+    "size": 8
+  },
+  {
+    "id": "CL-08",
+    "pattern": "fan_out",
+    "account_ids": [
+      "AC100057",
+      "AC100058",
+      "AC100059",
+      "AC100060",
+      "AC100061",
+      "AC100062",
+      "AC100063",
+      "AC100064"
+    ],
+    "banks": [
+      "Northstar Bank",
+      "Atlas Credit Union",
+      "Pioneer Bank",
+      "Crescent National",
+      "Meridian Financial"
+    ],
+    "total_amount": 155530,
+    "avg_risk": 80.75,
+    "size": 8
+  }
+]

@@ -1,4 +1,11 @@
 node_modules
 .next
+dist
 coverage
+.env
 .env*.local
+backend/data/jobs/
+*firebase-adminsdk*.json
+serviceAccountKey.json
+*.tsbuildinfo
+*.log
