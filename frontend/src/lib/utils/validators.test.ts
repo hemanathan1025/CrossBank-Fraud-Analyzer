@@ -1,0 +1,2 @@
+import {describe,it,expect} from 'vitest';import {phoneSchema,missingTransactionColumns} from './validators';
+describe('validators',()=>{it('accepts exactly ten phone digits',()=>{expect(phoneSchema.safeParse('1234567890').success).toBe(true);expect(phoneSchema.safeParse('12345abc90').success).toBe(false);expect(phoneSchema.safeParse('123456789').success).toBe(false)});it('reports required transaction columns',()=>expect(missingTransactionColumns(['txn_id','amount'])).toEqual(['timestamp','source_account','target_account','source_bank','target_bank']));});

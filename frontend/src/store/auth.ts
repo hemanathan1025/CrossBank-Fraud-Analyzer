@@ -1,0 +1,4 @@
+'use client';
+import {create} from 'zustand';import {createJSONStorage,persist} from 'zustand/middleware';import type {Session} from '@/types';import {getPersistStorage} from './storage';
+interface AuthState{session:Session|null;pendingPhone:string|null;hydrated:boolean;setPendingPhone:(phone:string)=>void;setSession:(session:Session)=>void;clearSession:()=>void;setHydrated:(value:boolean)=>void}
+export const useAuth=create<AuthState>()(persist((set)=>({session:null,pendingPhone:null,hydrated:false,setPendingPhone:pendingPhone=>set({pendingPhone}),setSession:session=>set({session,pendingPhone:null}),clearSession:()=>set({session:null,pendingPhone:null}),setHydrated:hydrated=>set({hydrated})}),{name:'fin06-auth',storage:createJSONStorage(getPersistStorage),partialize:state=>({session:state.session}) as AuthState,onRehydrateStorage:()=>state=>state?.setHydrated(true)}));

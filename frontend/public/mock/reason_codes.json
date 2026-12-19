@@ -1,0 +1,56 @@
+[
+  {
+    "code": "MULE_001",
+    "title": "Fan-in aggregation",
+    "description": "Many accounts funnel funds into this account.",
+    "severity": "high"
+  },
+  {
+    "code": "MULE_002",
+    "title": "Rapid pass-through",
+    "description": "Funds leave shortly after they arrive.",
+    "severity": "high"
+  },
+  {
+    "code": "MULE_003",
+    "title": "Cross-bank hopping",
+    "description": "Transactions move across multiple banks.",
+    "severity": "medium"
+  },
+  {
+    "code": "MULE_004",
+    "title": "Circular flow",
+    "description": "Funds circulate through a connected account loop.",
+    "severity": "critical"
+  },
+  {
+    "code": "MULE_005",
+    "title": "Structuring below threshold",
+    "description": "Repeated transfers appear sized to avoid review thresholds.",
+    "severity": "medium"
+  },
+  {
+    "code": "MULE_006",
+    "title": "New account, high velocity",
+    "description": "A recently opened account has unusually fast activity.",
+    "severity": "high"
+  },
+  {
+    "code": "MULE_007",
+    "title": "Shared device or counterparty",
+    "description": "This account shares identifiers with other flagged accounts.",
+    "severity": "medium"
+  },
+  {
+    "code": "MULE_008",
+    "title": "Legitimate hub dampening applied",
+    "description": "High legitimate business volume lowered the model score.",
+    "severity": "low"
+  },
+  {
+    "code": "MULE_009",
+    "title": "Unusual transaction velocity",
+    "description": "Transaction frequency is high compared with similar accounts.",
+    "severity": "medium"
+  }
+]

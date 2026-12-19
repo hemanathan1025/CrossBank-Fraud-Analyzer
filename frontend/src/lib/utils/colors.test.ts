@@ -1,0 +1,2 @@
+import {describe,it,expect} from 'vitest';import {riskLevel,riskColors} from './colors';
+describe('risk colors',()=>{it('maps threshold boundaries consistently',()=>expect([riskLevel(0),riskLevel(29),riskLevel(30),riskLevel(59),riskLevel(60),riskLevel(79),riskLevel(80),riskLevel(100)]).toEqual(['low','low','medium','medium','high','high','critical','critical']));it('defines a distinct color per level',()=>expect(new Set(Object.values(riskColors)).size).toBe(4));});

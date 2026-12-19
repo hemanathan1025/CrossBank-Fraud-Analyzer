@@ -1,0 +1,3 @@
+'use client';
+import {useEffect} from 'react';import {usePathname,useRouter,useSearchParams} from 'next/navigation';import {useAuth} from '@/store/auth';
+export default function AuthGuard({children}:{children:React.ReactNode}){const router=useRouter(),path=usePathname(),params=useSearchParams(),session=useAuth(s=>s.session),hydrated=useAuth(s=>s.hydrated);useEffect(()=>{if(hydrated&&!session){const next=path+(params.toString()?`?${params.toString()}`:'');router.replace(`/login?next=${encodeURIComponent(next)}`)}},[hydrated,session,path,params,router]);if(!hydrated||!session)return <div className="auth-loading" aria-label="Checking session"><span className="spinner"/></div>;return <>{children}</>}
