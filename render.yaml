@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: crossbank-fraud-analyzer-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: AI_MODE
+        value: offline
+      - key: AUTH_MODE
+        value: demo
+      - key: CORS_ORIGIN
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_CLIENT_EMAIL
+        sync: false
+      - key: FIREBASE_PRIVATE_KEY
+        sync: false
+      - key: FIRESTORE_JOBS_COLLECTION
+        value: analysis_jobs
