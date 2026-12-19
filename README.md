@@ -1,6 +1,6 @@
-# FIN06 Cross-Bank Mule Network Detection
+# MuleTrace
 
-This monorepo contains the FIN06 demo frontend and a backend handoff location. The frontend runs on mock data by default; the backend is owned by a teammate and is intentionally not implemented here.
+Follow the money across banks. The frontend runs on mock data by default; see [frontend/README.md](frontend/README.md) for setup and API connection details.
 
 ## Run the frontend
 
