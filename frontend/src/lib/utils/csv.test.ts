@@ -1,0 +1,2 @@
+import {describe,it,expect} from 'vitest';import {accountsToCsv} from './csv';import type {Account} from '@/types';
+describe('CSV export',()=>{it('quotes fields and escapes embedded quotes',()=>{const a={id:'A,"B',bank:'Bank',customer_type:'individual',risk_score:4,risk_level:'low',reason_codes:['MULE_001','MULE_002'],cluster_id:null,is_legit_hub:false,in_degree:0,out_degree:0,total_in:0,total_out:0} as Account;expect(accountsToCsv([a]).split('\r\n')[1]).toContain('"A,""B"');expect(accountsToCsv([a])).toContain('"MULE_001|MULE_002"');});});

@@ -1,0 +1,4 @@
+'use client';
+import {useQuery} from '@tanstack/react-query';import {useAnalysis} from '@/store/analysis';import type {AnalysisData} from '@/types';
+function useAnalysisQuery<T>(key:keyof AnalysisData){const hasAnalysis=useAnalysis(state=>!!state.record);return useQuery({queryKey:['analysis',key],enabled:hasAnalysis,queryFn:()=>{const data=useAnalysis.getState().record?.data;if(!data)throw new Error('Analyze a transaction file to view results.');return data[key] as T;}})}
+export const useAccounts=()=>useAnalysisQuery<AnalysisData['accounts']>('accounts');export const useClusters=()=>useAnalysisQuery<AnalysisData['clusters']>('clusters');export const useGraph=()=>useAnalysisQuery<AnalysisData['graph']>('graph');export const useMetrics=()=>useAnalysisQuery<AnalysisData['metrics']>('metrics');export const usePRCurve=()=>useAnalysisQuery<AnalysisData['pr_curve']>('pr_curve');export const useReasonCodes=()=>useAnalysisQuery<AnalysisData['reason_codes']>('reason_codes');

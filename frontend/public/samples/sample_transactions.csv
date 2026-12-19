@@ -1,0 +1,4 @@
+txn_id,timestamp,source_account,target_account,amount,source_bank,target_bank
+TXN-0001,2025-03-01T08:00:00Z,AC100001,AC100002,1250.00,Northstar Bank,Meridian Financial
+TXN-0002,2025-03-01T08:05:00Z,AC100002,AC100003,1180.00,Meridian Financial,Atlas Credit Union
+TXN-0003,2025-03-01T08:08:00Z,AC100004,AC100002,900.00,Pioneer Bank,Meridian Financial

@@ -1,0 +1,2 @@
+import type { Account } from '@/types';
+export function accountsToCsv(accounts:Account[]):string { const cols=['id','bank','customer_type','risk_score','risk_level','reason_codes','cluster_id','is_legit_hub','in_degree','out_degree','total_in','total_out']; const esc=(v:unknown)=>`"${String(v??'').replaceAll('"','""')}"`; return [cols.join(','),...accounts.map(a=>cols.map(k=>esc(k==='reason_codes'?a.reason_codes.join('|'):(a as unknown as Record<string,unknown>)[k])).join(','))].join('\r\n'); }

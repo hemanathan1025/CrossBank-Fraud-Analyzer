@@ -1,0 +1,4 @@
+import type {Account,Cluster,GraphData,Metrics,PRCurve,ReasonCode} from '@/types';
+export const dataSource=process.env.NEXT_PUBLIC_DATA_SOURCE??'mock';export const apiBase=process.env.NEXT_PUBLIC_API_URL??'';
+async function get<T>(name:string,jobId?:string):Promise<T>{const path=name.replaceAll('_','-');const params=jobId?`?job_id=${encodeURIComponent(jobId)}`:'';const url=dataSource==='api'?`${apiBase}/${path}${params}`:`/mock/${name}.json`;const response=await fetch(url);if(!response.ok)throw new Error(`Unable to load ${name} (${response.status})`);return response.json() as Promise<T>;}
+export const api={accounts:(jobId?:string)=>get<Account[]>('accounts',jobId),clusters:(jobId?:string)=>get<Cluster[]>('clusters',jobId),graph:(jobId?:string)=>get<GraphData>('graph',jobId),metrics:(jobId?:string)=>get<Metrics>('metrics',jobId),prCurve:(jobId?:string)=>get<PRCurve>('pr_curve',jobId),reasonCodes:(jobId?:string)=>get<ReasonCode[]>('reason_codes',jobId)};

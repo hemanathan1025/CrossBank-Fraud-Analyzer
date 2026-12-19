@@ -1,0 +1,2 @@
+'use client';import {useEffect} from 'react';import {CheckCircle2} from 'lucide-react';import {useToast} from '@/store/toast';
+export default function Toaster(){const message=useToast(s=>s.message),clear=useToast(s=>s.clear);useEffect(()=>{if(!message)return;const t=setTimeout(clear,3500);return()=>clearTimeout(t)},[message,clear]);return message?<div className="toast" role="status" aria-live="polite"><CheckCircle2 size={17}/>{message}</div>:null}

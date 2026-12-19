@@ -1,0 +1,10 @@
+import {api,apiBase,dataSource} from './client';import type {AnalysisData,AnalyzeJob} from '@/types';
+export const analysisSteps=['Validating','Building graph','Scoring accounts','Detecting clusters','Evaluating'] as const;
+const wait=(ms:number,signal:AbortSignal)=>new Promise<void>((resolve,reject)=>{if(signal.aborted)return reject(new DOMException('Analysis cancelled','AbortError'));const timer=setTimeout(resolve,ms);signal.addEventListener('abort',()=>{clearTimeout(timer);reject(new DOMException('Analysis cancelled','AbortError'))},{once:true});});
+async function loadResults(jobId?:string):Promise<AnalysisData>{const [accounts,clusters,graph,metrics,pr_curve,reason_codes]=await Promise.all([api.accounts(jobId),api.clusters(jobId),api.graph(jobId),api.metrics(jobId),api.prCurve(jobId),api.reasonCodes(jobId)]);return{accounts,clusters,graph,metrics,pr_curve,reason_codes};}
+export async function analyzeFile(file:File,signal:AbortSignal,onStep:(step:string)=>void):Promise<{jobId:string|null;data:AnalysisData}>{
+ if(dataSource!=='api'){for(const step of analysisSteps){if(signal.aborted)throw new DOMException('Analysis cancelled','AbortError');onStep(step);await wait(380,signal)}return{jobId:null,data:await loadResults()}}
+ const form=new FormData();form.append('file',file);const response=await fetch(`${apiBase}/analyze`,{method:'POST',body:form,signal});if(!response.ok)throw new Error(`Could not start analysis (${response.status})`);let job=await response.json() as AnalyzeJob;const jobId=job.job_id;if(!jobId)throw new Error('The analysis service did not return a job ID');
+ while(job.status!=='done'){if(job.status==='failed')throw new Error(job.error??'Analysis failed');onStep(job.step??'Building graph');await wait(1000,signal);const status=await fetch(`${apiBase}/analyze/${encodeURIComponent(jobId)}`,{signal});if(!status.ok)throw new Error(`Could not read analysis status (${status.status})`);job=await status.json() as AnalyzeJob;}
+ onStep('Evaluating');return{jobId,data:await loadResults(jobId)};
+}

@@ -1,0 +1,1 @@
+import {defineConfig} from 'vitest/config';export default defineConfig({esbuild:{jsx:'automatic'},test:{environment:'jsdom',include:['src/**/*.test.{ts,tsx}'],environmentOptions:{jsdom:{url:'http://localhost'}}},resolve:{alias:{'@':new URL('./src',import.meta.url).pathname}}});
