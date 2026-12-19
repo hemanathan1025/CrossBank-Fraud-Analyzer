@@ -114,3 +114,13 @@ export interface AiExplanation {
   summary: string;
   recommended_action: string;
 }
+
+export interface UserProfile {
+  phone: string;
+  name: string;
+  email: string;
+  organization: string;
+  role: 'analyst' | 'admin';
+  created_at?: string;
+  updated_at?: string;
+}

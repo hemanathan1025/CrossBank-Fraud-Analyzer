@@ -11,6 +11,7 @@ dotenv.config({ path: path.join(backendRoot, '.env') });
 
 const rawAiServerUrl = (process.env.AI_SERVER_URL || '').trim();
 const rawAiMode = (process.env.AI_MODE || '').trim().toLowerCase();
+const rawAuthMode = (process.env.AUTH_MODE || '').trim().toLowerCase();
 
 export interface FirebaseConfig {
   projectId: string;
@@ -24,6 +25,7 @@ export interface AppConfig {
   host: string;
   corsOrigin: string;
   aiMode: 'offline' | 'realtime';
+  authMode: 'demo' | 'live';
   aiServerUrl: string;
   aiApiKey: string;
   mockDataDir: string;
@@ -34,9 +36,10 @@ export interface AppConfig {
 export const config: AppConfig = {
   port: Number(process.env.PORT) || 8000,
   host: process.env.HOST || '0.0.0.0',
-  corsOrigin: process.env.CORS_ORIGIN || '*',
+  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:3000',
   // Use local offline AI values whenever no real-time AI server link is configured
   aiMode: rawAiMode === 'realtime' && rawAiServerUrl ? 'realtime' : 'offline',
+  authMode: rawAuthMode === 'live' ? 'live' : 'demo',
   aiServerUrl: rawAiServerUrl,
   aiApiKey: (process.env.AI_API_KEY || '').trim(),
   mockDataDir: path.join(backendRoot, 'data', 'mock'),

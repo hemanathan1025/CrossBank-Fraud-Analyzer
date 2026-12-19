@@ -1,101 +1,76 @@
-# Backend owned by teammate
+# CrossBank Fraud Analyzer — Backend Service
 
-This folder contains no backend implementation. The frontend expects the following contract and endpoint behavior from the teammate-owned service.
+Node.js, Express, and TypeScript backend for **MuleTrace**, providing CSV transaction ingestion, cross-bank graph clustering, explainable risk scoring, real-time SSE job updates, and optional Firebase Firestore persistence.
 
-## Endpoints
+---
 
-- `POST /analyze`: multipart file upload; returns an `AnalyzeJob` with `job_id` and status.
-- `GET /analyze/{job_id}`: returns job status and optional current step or error.
-- `GET /accounts?job_id=…`, `/clusters?job_id=…`, `/graph?job_id=…`, `/metrics?job_id=…`, `/pr-curve?job_id=…`, `/reason-codes?job_id=…`: return the corresponding JSON contracts below.
+## Quick Start
 
-## Shared data contract
-
-```ts
-type CustomerType = "individual" | "merchant" | "payroll" | "utility" | "marketplace";
-type RiskLevel = "low" | "medium" | "high" | "critical";
-type Pattern = "fan_in" | "fan_out" | "layering_chain" | "cycle" | "smurfing";
-interface Account {
-  id: string;
-  bank: string;
-  customer_type: CustomerType;
-  risk_score: number;
-  risk_level: RiskLevel;
-  reason_codes: string[];
-  cluster_id: string | null;
-  is_legit_hub: boolean;
-  in_degree: number;
-  out_degree: number;
-  total_in: number;
-  total_out: number;
-  label?: 0 | 1;
-}
-interface Cluster {
-  id: string;
-  pattern: Pattern;
-  account_ids: string[];
-  banks: string[];
-  total_amount: number;
-  avg_risk: number;
-  size: number;
-}
-interface GraphData {
-  nodes: {
-    id: string;
-    bank: string;
-    risk_score: number;
-    cluster_id: string | null;
-    is_legit_hub: boolean;
-    label?: 0 | 1;
-  }[];
-  edges: { source: string; target: string; amount: number; count: number; first_ts: string; last_ts: string }[];
-}
-interface Metrics {
-  precision: number;
-  recall: number;
-  f1: number;
-  fpr: number;
-  pr_auc: number;
-  precision_at_k: { k: number; value: number }[];
-  confusion: { tp: number; fp: number; tn: number; fn: number };
-  baseline: { precision: number; recall: number; f1: number; fpr: number; pr_auc: number };
-  threshold: number;
-}
-interface ReasonCode {
-  code: "MULE_001";
-  title: string;
-  description: string;
-  severity: "low" | "medium" | "high" | "critical";
-}
-interface PRCurve {
-  points: { precision: number; recall: number; threshold: number }[];
-  baseline_points: { precision: number; recall: number; threshold: number }[];
-}
-interface AnalyzeJob {
-  job_id: string;
-  status: "queued" | "running" | "done" | "failed";
-  step?: string;
-  error?: string;
-}
-interface UserProfile {
-  phone: string;
-  name: string;
-  email: string;
-  organization: string;
-  role: "analyst" | "admin";
-}
+```bash
+cd backend
+npm install
+npm run dev      # Development with hot reload (tsx watch)
 ```
 
-Required upload columns: `txn_id`, `timestamp`, `source_account`, `target_account`, `amount`, `source_bank`, and `target_bank`. Risk bands: low <30, medium 30–59, high 60–79, critical ≥80.
+For production build & run:
 
-## Firebase Firestore
-
-To persist analysis jobs in **Firebase Firestore** instead of local `backend/data/jobs/` JSON files, add your service account credentials to `backend/.env`:
-
-```env
-FIREBASE_PROJECT_ID=your-project-id
-FIREBASE_CLIENT_EMAIL=firebase-adminsdk-xxx@your-project-id.iam.gserviceaccount.com
-FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
-FIRESTORE_JOBS_COLLECTION=analysis_jobs
+```bash
+npm run build    # Compiles src/ to dist/
+npm start        # Runs node dist/server.js
 ```
 
-If these variables are omitted, the backend automatically falls back to local storage (`storage: "local"` on `GET /health`).
+Run tests:
+
+```bash
+npm test         # Runs TypeScript API integration tests (tsx --test tests/api.test.ts)
+```
+
+---
+
+## Environment Variables (Optional)
+
+Copy `.env.example` to `.env` only when you want to customize defaults. **If `.env` is missing or values are omitted, local defaults apply automatically.**
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PORT` | `8000` | HTTP server port |
+| `HOST` | `0.0.0.0` | Bind host |
+| `CORS_ORIGIN` | `http://localhost:3000` | Allowed frontend origin(s), comma-separated |
+| `AI_MODE` | `offline` | `offline` (local heuristics) or `realtime` (external ML/AI service) |
+| `AI_SERVER_URL` | `""` | External real-time AI endpoint (used when `AI_MODE=realtime`) |
+| `AI_API_KEY` | `""` | Optional bearer token for `AI_SERVER_URL` |
+| `AUTH_MODE` | `demo` | `demo` (returns `demoOtp`) or `live` (hides `demoOtp`, enables `/auth/firebase`) |
+| `FIREBASE_PROJECT_ID` | `""` | Firebase project ID for Firestore |
+| `FIREBASE_CLIENT_EMAIL` | `""` | Firebase service account email |
+| `FIREBASE_PRIVATE_KEY` | `""` | Firebase private key (`\n` escaped inside quotes) |
+| `FIRESTORE_JOBS_COLLECTION` | `analysis_jobs` | Firestore collection name for saved jobs |
+
+---
+
+## Supported CSV Columns
+
+`POST /analyze` accepts both canonical column names and real-world bank CSV headers:
+
+- **Canonical**: `txn_id`, `timestamp`, `source_account`, `target_account`, `amount`, `source_bank`, `target_bank`
+- **Supported Aliases**: `transaction_id`, `from_account`, `to_account`, `amount_inr`, `from_bank`, `to_bank`
+
+Risk bands: **low** `< 30`, **medium** `30–59`, **high** `60–79`, **critical** `>= 80`.
+
+---
+
+## API Endpoints
+
+- `GET /health` — Returns `{ status, ai_mode, auth_mode, storage, port }`
+- `POST /analyze` — Multipart CSV upload (`file` field); returns `{ job_id, status, step }`
+- `GET /analyze/:jobId` — Current job status (`queued` | `running` | `done` | `failed`)
+- `GET /analyze/:jobId/stream` — Server-Sent Events (SSE) stream for real-time step updates
+- `GET /jobs` — Lists saved jobs from Firestore / local disk (or seeded demo history if none exist)
+- `GET /accounts?job_id=...` — Scored accounts list
+- `GET /clusters?job_id=...` — Detected fraud ring clusters (`cycle`, `smurfing`, `fan_in`, `layering_chain`, `fan_out`)
+- `GET /graph?job_id=...` — Network nodes and edges
+- `GET /metrics?job_id=...` — Precision, recall, F1, FPR, PR-AUC, and confusion matrix
+- `GET /pr-curve?job_id=...` — Precision-Recall curve points
+- `GET /reason-codes?job_id=...` — Reason code catalog (`MULE_001`–`MULE_009`)
+- `GET /ai/explain/:accountId?job_id=...` — AI risk summary and recommended analyst action
+- `GET /users/:phone` & `POST /users` — Fetches/inserts user profile on first login and saves updates
+- `POST /auth/send-otp`, `POST /auth/verify-otp`, `POST /auth/firebase` — OTP and Firebase ID token verification

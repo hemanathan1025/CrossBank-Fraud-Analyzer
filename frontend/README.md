@@ -1,36 +1,53 @@
-# MuleTrace
+# MuleTrace — Frontend (Next.js 14)
 
-Follow the money across banks. A Next.js 14 frontend for cross-bank transaction analysis that runs with sample data or a connected backend.
+Interactive cross-bank fraud investigation dashboard built with Next.js 14, React 18, TypeScript, Cytoscape.js, Recharts, TanStack Query/Table, and Zustand.
 
-## Local setup
+---
+
+## Local Setup
 
 ```bash
+cd frontend
 npm install
-copy .env.example .env.local
 npm run dev
 ```
 
-Run checks with `npm run build`, `npm run lint`, and `npm test`. Regenerate fixtures and the sample transaction file with `npm run generate:mock`.
+Open **http://localhost:3000**.
 
-## Demo authentication
+Other commands:
 
-Sign in with any 10-digit phone number. The verification page generates, displays, auto-fills, and verifies a six-digit demo OTP in client memory. No SMS is sent; the auto-filled OTP is for demonstration only and is not real security. The signed-in session, profile, and analysis record are persisted in browser storage for this demo.
-
-## Upload-first analysis
-
-The app does not request or display analysis results until an authenticated user uploads a valid transaction file and clicks **Analyze**. CSV and JSON files are accepted up to 10 MB. CSVs must contain `txn_id`, `timestamp`, `source_account`, `target_account`, `amount`, `source_bank`, and `target_bank`. Selecting a file only parses a local preview; it does not start analysis. Mock mode simulates the progress stages, then loads the mock fixtures.
-
-## Data source and API contract
-
-The data types are defined in `src/types/index.ts`. The JSON fixtures live in `public/mock/`: `accounts.json`, `clusters.json`, `graph.json`, `metrics.json`, `pr_curve.json`, and `reason_codes.json`. Risk levels are mapped by `src/lib/utils/colors.ts` (low <30, medium 30–59, high 60–79, critical ≥80).
-
-Mock mode is the default:
-
-```env
-NEXT_PUBLIC_DATA_SOURCE=mock
-NEXT_PUBLIC_API_URL=http://localhost:8000
+```bash
+npm run lint     # ESLint check
+npm test         # Vitest unit & component tests
+npm run build    # Production Next.js build
 ```
 
-To use the teammate API, set `NEXT_PUBLIC_DATA_SOURCE=api` and point `NEXT_PUBLIC_API_URL` at its base URL. The upload flow sends `POST /analyze` as multipart form data, polls `GET /analyze/{job_id}`, and then reads `/accounts`, `/clusters`, `/graph`, `/metrics`, `/pr-curve`, and `/reason-codes` with `job_id` as a query parameter. The client adapter is in `src/lib/api`; components use the same analysis store and query hooks in either mode.
+---
 
-See `../backend/README.md` for the shared response contract.
+## Connecting to the Backend
+
+By default (without `.env.local`), the frontend runs in `mock` mode using `/public/mock/*.json`.
+
+To connect to the local Node.js backend, create `frontend/.env.local`:
+
+```env
+NEXT_PUBLIC_DATA_SOURCE=api
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_AUTH_MODE=demo
+```
+
+If `NEXT_PUBLIC_DATA_SOURCE=api` is set and the backend is unreachable, the app displays a clear notification banner and automatically falls back to `/mock/*.json` so the dashboard remains usable.
+
+---
+
+## Key Pages & Features
+
+- **Login & Verify (`/login`, `/verify`)**: 10-digit phone sign-in with 6-digit OTP verification (`demo` mode auto-fills the code with no SMS sent; set `NEXT_PUBLIC_AUTH_MODE=live` for backend/Firebase verification).
+- **Upload (`/upload`)**: Drag-and-drop CSV/JSON upload (up to 10 MB) supporting both canonical columns and real bank headers (`transaction_id`, `from_bank`, `to_bank`, `from_account`, `to_account`, `amount_inr`), with real-time SSE progress streaming.
+- **Overview (`/`)**: KPI summary cards, risk distribution, and top flagged accounts.
+- **Accounts (`/accounts`)**: Searchable, filterable, sortable table with CSV export and an interactive **Account Drawer** showing AI Assessment & connected neighbors.
+- **Network (`/network`)**: Interactive Cytoscape.js cross-bank graph with layout switcher (`Force`, `Concentric`, `Breadth first`), bank/cluster/score filters, and zoom controls.
+- **Clusters (`/clusters`)**: Detected mule rings grouped by pattern (`cycle`, `smurfing`, `fan_in`, `layering_chain`, `fan_out`).
+- **Evaluation (`/evaluation`)**: Precision-Recall curve, threshold slider, and confusion matrix vs. baseline.
+- **History (`/history`)**: Browse and reload past analyses from Firestore, local storage, or demo history.
+- **Settings (`/settings`)**: Edit analyst profile (syncs to backend/Firestore), risk threshold, and dark/light theme.

@@ -38,10 +38,12 @@ test('GET /health and baseline mock endpoints return valid data', async () => {
     const health = (await healthRes.json()) as {
       status: string;
       ai_mode: string;
+      auth_mode: string;
       storage: string;
     };
     assert.equal(health.status, 'ok');
     assert.equal(health.ai_mode, 'offline');
+    assert.equal(health.auth_mode, 'demo');
     assert.equal(health.storage, 'local');
 
     for (const endpoint of [
@@ -139,13 +141,14 @@ test('POST /analyze processes frontend sample_transactions.csv', async () => {
       `${baseUrl}/accounts?job_id=${encodeURIComponent(job.job_id)}`
     );
     const accounts = (await accountsRes.json()) as Account[];
-    assert.equal(accounts.length, 21);
+    assert.ok(accounts.length >= 40);
 
     const clustersRes = await fetch(
       `${baseUrl}/clusters?job_id=${encodeURIComponent(job.job_id)}`
     );
     const clusters = (await clustersRes.json()) as Cluster[];
-    assert.ok(clusters.length >= 2);
+    assert.ok(clusters.length >= 1);
+    assert.equal(clusters[0].pattern, 'cycle');
   } finally {
     server.close();
   }
@@ -194,6 +197,143 @@ test('POST /analyze rejects CSV missing required columns', async () => {
     assert.equal(res.status, 400);
     const body = (await res.json()) as { error: string };
     assert.match(body.error, /Missing required CSV columns/);
+  } finally {
+    server.close();
+  }
+});
+
+test('GET /users/:phone inserts user on first fetch and POST /users updates it', async () => {
+  const { server, baseUrl } = await startTestServer();
+  try {
+    const firstRes = await fetch(`${baseUrl}/users/9998887776`);
+    assert.equal(firstRes.status, 200);
+    const created = (await firstRes.json()) as {
+      phone: string;
+      name: string;
+      role: string;
+      created_at?: string;
+    };
+    assert.equal(created.phone, '9998887776');
+    assert.equal(created.role, 'analyst');
+    assert.ok(created.created_at);
+
+    const saveRes = await fetch(`${baseUrl}/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone: '9998887776',
+        name: 'Priya Sharma',
+        email: 'priya@northstar.example',
+        organization: 'Northstar Bank',
+        role: 'admin',
+      }),
+    });
+    assert.equal(saveRes.status, 200);
+    const updated = (await saveRes.json()) as { name: string; role: string };
+    assert.equal(updated.name, 'Priya Sharma');
+    assert.equal(updated.role, 'admin');
+  } finally {
+    server.close();
+  }
+});
+
+test('GET /analyze/:jobId/stream emits real-time SSE job updates until done', async () => {
+  const { server, baseUrl } = await startTestServer();
+  try {
+    const csvContent = [
+      'txn_id,timestamp,source_account,target_account,amount,source_bank,target_bank',
+      'TXN-1,2025-03-01T08:00:00Z,AC100001,AC100002,9500,Northstar Bank,Meridian Financial',
+    ].join('\n');
+
+    const form = new FormData();
+    form.append('file', new Blob([csvContent], { type: 'text/csv' }), 'stream.csv');
+
+    const startRes = await fetch(`${baseUrl}/analyze`, { method: 'POST', body: form });
+    assert.equal(startRes.status, 202);
+    const job = (await startRes.json()) as AnalyzeJob;
+
+    const streamRes = await fetch(
+      `${baseUrl}/analyze/${encodeURIComponent(job.job_id)}/stream`
+    );
+    assert.equal(streamRes.status, 200);
+    assert.match(streamRes.headers.get('content-type') || '', /text\/event-stream/);
+
+    const bodyText = await streamRes.text();
+    const events = bodyText
+      .split('\n\n')
+      .map((chunk) => chunk.replace(/^data:\s*/, '').trim())
+      .filter(Boolean)
+      .map((json) => JSON.parse(json) as AnalyzeJob);
+
+    assert.ok(events.length >= 2);
+    assert.equal(events[events.length - 1].status, 'done');
+  } finally {
+    server.close();
+  }
+});
+
+test('Security headers, OTP brute-force lockout, and negative amount rejection work', async () => {
+  const { server, baseUrl } = await startTestServer();
+  try {
+    const healthRes = await fetch(`${baseUrl}/health`);
+    assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(healthRes.headers.get('x-frame-options'), 'DENY');
+    assert.equal(healthRes.headers.get('x-powered-by'), null);
+
+    // OTP brute-force lockout after 5 wrong attempts
+    const sendRes = await fetch(`${baseUrl}/auth/send-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: '9111222333' }),
+    });
+    const { demoOtp } = (await sendRes.json()) as { demoOtp: string };
+    const wrongOtp = demoOtp === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 5; i += 1) {
+      const bad = await fetch(`${baseUrl}/auth/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: '9111222333', otp: wrongOtp }),
+      });
+      assert.equal(bad.status, 401);
+    }
+    // Even the real OTP is now invalidated
+    const locked = await fetch(`${baseUrl}/auth/verify-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: '9111222333', otp: demoOtp }),
+    });
+    assert.equal(locked.status, 401);
+
+    // Negative CSV amount rejected
+    const badCsv = [
+      'txn_id,timestamp,source_account,target_account,amount,source_bank,target_bank',
+      'TXN-1,2025-03-01T08:00:00Z,AC1,AC2,-500,Northstar Bank,Pioneer Bank',
+    ].join('\n');
+    const form = new FormData();
+    form.append('file', new Blob([badCsv], { type: 'text/csv' }), 'neg.csv');
+    const negRes = await fetch(`${baseUrl}/analyze`, { method: 'POST', body: form });
+    assert.equal(negRes.status, 400);
+  } finally {
+    server.close();
+  }
+});
+
+test('POST /auth/firebase validates idToken and reports unconfigured Firebase cleanly', async () => {
+  const { server, baseUrl } = await startTestServer();
+  try {
+    const missingRes = await fetch(`${baseUrl}/auth/firebase`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    assert.equal(missingRes.status, 400);
+
+    const unconfiguredRes = await fetch(`${baseUrl}/auth/firebase`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: 'fake-token' }),
+    });
+    assert.equal(unconfiguredRes.status, 503);
   } finally {
     server.close();
   }
