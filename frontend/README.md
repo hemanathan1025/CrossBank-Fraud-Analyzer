@@ -1,6 +1,6 @@
-# FIN06 frontend
+# MuleTrace
 
-Next.js 14 App Router + TypeScript frontend for cross-bank mule network analysis. The app runs end to end without a backend using the committed mock fixtures.
+Follow the money across banks. A Next.js 14 frontend for cross-bank transaction analysis that runs with sample data or a connected backend.
 
 ## Local setup
 
